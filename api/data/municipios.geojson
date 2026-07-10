@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Riohacha", "pop": 188014 }, "geometry": { "type": "Point", "coordinates": [-72.9072, 11.5444] } },
+    { "type": "Feature", "properties": { "name": "Dibulla", "pop": 34073 }, "geometry": { "type": "Point", "coordinates": [-73.3078, 11.2724] } },
+    { "type": "Feature", "properties": { "name": "Maicao", "pop": 160820 }, "geometry": { "type": "Point", "coordinates": [-72.2391, 11.3778] } },
+    { "type": "Feature", "properties": { "name": "Uribia", "pop": 190084 }, "geometry": { "type": "Point", "coordinates": [-72.2660, 11.7139] } },
+    { "type": "Feature", "properties": { "name": "Manaure", "pop": 118201 }, "geometry": { "type": "Point", "coordinates": [-72.4445, 11.7772] } },
+    { "type": "Feature", "properties": { "name": "San Juan del Cesar", "pop": 37327 }, "geometry": { "type": "Point", "coordinates": [-73.0018, 10.7708] } },
+    { "type": "Feature", "properties": { "name": "Fonseca", "pop": 34329 }, "geometry": { "type": "Point", "coordinates": [-72.8486, 10.8863] } },
+    { "type": "Feature", "properties": { "name": "Villanueva", "pop": 28125 }, "geometry": { "type": "Point", "coordinates": [-72.9779, 10.6081] } }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Troncal del Caribe (tramo Guajira)" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-73.3078, 11.2724],
+          [-73.1500, 11.3300],
+          [-72.9072, 11.5444],
+          [-72.5500, 11.5200],
+          [-72.2391, 11.3778]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Ruta Cabo de la Vela" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-72.2391, 11.3778],
+          [-72.2660, 11.7139],
+          [-72.1833, 12.2000]
+        ]
+      }
+    }
+  ]
+}

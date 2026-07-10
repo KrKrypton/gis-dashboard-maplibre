@@ -1,0 +1,34 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "PNN Sierra Nevada de Santa Marta (aprox.)" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-73.90, 10.60],
+          [-73.30, 10.55],
+          [-73.15, 10.95],
+          [-73.55, 11.20],
+          [-73.95, 11.00],
+          [-73.90, 10.60]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Santuario Flamencos (aprox.)" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-73.10, 11.38],
+          [-72.98, 11.36],
+          [-72.96, 11.46],
+          [-73.08, 11.48],
+          [-73.10, 11.38]
+        ]]
+      }
+    }
+  ]
+}

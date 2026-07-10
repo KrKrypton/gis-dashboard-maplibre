@@ -1,0 +1,23 @@
+{
+  "name": "@cng/gis-dash",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Migrado desde GIS/Gis-Dash \u2014 Astro CNG",
+  "scripts": {
+    "dev": "node node_modules/astro/bin/astro.mjs dev",
+    "build": "node node_modules/astro/bin/astro.mjs build && node scripts/postbuild.js",
+    "preview": "node node_modules/astro/bin/astro.mjs preview",
+    "postbuild": "node scripts/postbuild.js",
+    "api:dev": "npm run dev --prefix api",
+    "impeccable:init": "node scripts/motor-run.mjs impeccable init gis-dash",
+    "impeccable:context": "node scripts/motor-run.mjs impeccable context gis-dash",
+    "impeccable:detect": "node scripts/motor-run.mjs impeccable detect gis-dash",
+    "legacy:status": "node scripts/motor-run.mjs workflow legacy-convert status gis-dash",
+    "legacy:analyze": "node scripts/motor-run.mjs workflow legacy-convert analyze gis-dash"
+  },
+  "dependencies": {
+    "astro": "^6.1.9",
+    "maplibre-gl": "^5.24.0"
+  },
+  "private": true
+}

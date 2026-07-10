@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site.js';
+import '../styles/dashboard.css';
+---
+
+<BaseLayout title="GIS Dash | Panel geoespacial" description="Dashboard GIS con MapLibre" path="/">
+  <div class="gis-app">
+    <aside class="gis-panel">
+      <header class="gis-panel__head">
+        <img src={SITE.logo} alt={SITE.name} width="36" height="36" />
+        <h1>{SITE.name}</h1>
+      </header>
+
+      <section>
+        <h2>Capas</h2>
+        <ul id="layer-list" class="layer-list">
+          <li class="layer-list__loading">Cargando capas…</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Resumen</h2>
+        <dl class="gis-stats" id="gis-stats">
+          <div><dt>Capas</dt><dd id="stat-layers">—</dd></div>
+          <div><dt>Features</dt><dd id="stat-features">—</dd></div>
+        </dl>
+      </section>
+
+      <p class="gis-panel__hint" id="api-hint" hidden>
+        API no disponible. Ejecuta <code>npm run api:dev</code> (puerto 4343).
+      </p>
+    </aside>
+
+    <div id="map" class="gis-map"></div>
+  </div>
+
+  <script>
+    import maplibregl from 'maplibre-gl';
+    import 'maplibre-gl/dist/maplibre-gl.css';
+
+    const API_BASE = (window as any).__GIS_API__ || 'http://localhost:4343';
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://demotiles.maplibre.org/style.json',
+      center: [-72.9, 11.4], // La Guajira
+      zoom: 7.5,
+    });
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    type Layer = { id: string; name: string; type: 'circle' | 'line' | 'fill'; color: string; active: boolean };
+
+    const paintFor = (layer: Layer) => {
+      if (layer.type === 'circle') return { 'circle-radius': 6, 'circle-color': layer.color, 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' };
+      if (layer.type === 'line') return { 'line-color': layer.color, 'line-width': 3 };
+      return { 'fill-color': layer.color, 'fill-opacity': 0.35, 'fill-outline-color': layer.color };
+    };
+
+    async function addLayer(layer: Layer) {
+      const res = await fetch(`${API_BASE}/api/layers/${layer.id}/geojson`);
+      const geojson = await res.json();
+      map.addSource(layer.id, { type: 'geojson', data: geojson });
+      map.addLayer({
+        id: layer.id,
+        type: layer.type,
+        source: layer.id,
+        paint: paintFor(layer) as any,
+        layout: { visibility: layer.active ? 'visible' : 'none' },
+      });
+
+      // Popup con nombre de la feature
+      map.on('click', layer.id, (e) => {
+        const name = e.features?.[0]?.properties?.name;
+        if (!name) return;
+        new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<strong>${name}</strong>`).addTo(map);
+      });
+      map.on('mouseenter', layer.id, () => (map.getCanvas().style.cursor = 'pointer'));
+      map.on('mouseleave', layer.id, () => (map.getCanvas().style.cursor = ''));
+    }
+
+    function renderLayerItem(layer: Layer) {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = layer.active;
+      checkbox.addEventListener('change', () => {
+        map.setLayoutProperty(layer.id, 'visibility', checkbox.checked ? 'visible' : 'none');
+        fetch(`${API_BASE}/api/layers/${layer.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active: checkbox.checked }),
+        }).catch(() => {});
+      });
+      const swatch = document.createElement('span');
+      swatch.className = 'layer-swatch';
+      swatch.style.background = layer.color;
+      label.append(checkbox, swatch, layer.name);
+      li.appendChild(label);
+      return li;
+    }
+
+    map.on('load', async () => {
+      const listEl = document.getElementById('layer-list')!;
+      try {
+        const layers: Layer[] = await (await fetch(`${API_BASE}/api/layers`)).json();
+        listEl.innerHTML = '';
+        for (const layer of layers) {
+          await addLayer(layer);
+          listEl.appendChild(renderLayerItem(layer));
+        }
+        const stats = await (await fetch(`${API_BASE}/api/stats`)).json();
+        document.getElementById('stat-layers')!.textContent = String(stats.layers);
+        document.getElementById('stat-features')!.textContent = String(stats.features);
+      } catch {
+        listEl.innerHTML = '';
+        document.getElementById('api-hint')!.hidden = false;
+      }
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .gis-app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  .gis-panel {
+    padding: 1.25rem; border-right: 1px solid var(--color-border);
+    background: var(--color-bg); overflow-y: auto; z-index: 1;
+  }
+  .gis-panel__head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .gis-panel__head h1 { font-size: 1.125rem; margin: 0; }
+  .gis-panel h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); margin: 1.25rem 0 0.5rem; }
+  .layer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .layer-list label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .layer-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .gis-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; }
+  .gis-stats dt { font-size: 0.75rem; color: var(--color-text-muted); }
+  .gis-stats dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  .gis-panel__hint { font-size: 0.8rem; color: #dc2626; }
+  .gis-map { height: 100vh; }
+  @media (max-width: 720px) {
+    .gis-app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .gis-map { height: 60vh; }
+  }
+</style>
